@@ -24,7 +24,7 @@ body{background:radial-gradient(ellipse at 50% 10%,#45301c 0,#1b1712 45%,#0d0d0c
 @keyframes float{50%{transform:translate(-50%,-7px)}}
 .actions{display:grid;gap:10px;margin-top:14px}.btn{border:0;border-radius:14px;padding:15px 18px;font-size:15px;font-weight:950;letter-spacing:1px;background:var(--yellow);color:#21170b;box-shadow:0 5px 0 #a96a19;cursor:pointer}.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a96a19}.btn.secondary{background:#28231d;color:#f1dfbd;border:1px solid #554431;box-shadow:none}.hint{text-align:center;color:#8f8475;font-size:10px;margin-top:12px}
 .section-title{font-size:22px;font-weight:950;color:var(--yellow);margin:8px 0 4px}.sub{color:var(--muted);font-size:12px;margin:0 0 14px}
-.roster{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:12px 0}.person{background:#26221d;border:1px solid #514332;border-radius:13px;padding:10px 3px 8px;text-align:center;color:#fff;cursor:pointer}.person.selected{border:2px solid var(--yellow);background:#41321d}.avatar{font-size:27px;display:block;margin-bottom:5px}.person small{font-size:9px;color:#d0c2ae;font-weight:800}
+.roster{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}.person{background:#26221d;border:1px solid #514332;border-radius:13px;padding:10px 3px 8px;text-align:center;color:#fff;cursor:pointer}.person.selected{border:2px solid var(--yellow);background:#41321d}.avatar{width:100%;height:76px;object-fit:contain;display:block;margin:0 auto 5px;pointer-events:none}.big-avatar{width:min(70%,230px);height:260px;object-fit:contain;filter:drop-shadow(0 12px 12px #000)}.person small{font-size:9px;color:#d0c2ae;font-weight:800}
 .preview{flex:1;border:1px solid #493a29;border-radius:18px;background:radial-gradient(ellipse at center,#42301b,#171513 70%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px}.big-avatar{font-size:100px;filter:drop-shadow(0 12px 12px #000)}.person-name{font-size:20px;font-weight:950;color:var(--yellow)}
 #game{position:absolute;inset:58px 0 0;display:none;background:linear-gradient(#1b2935,#29313a 52%,#1a1713)}#game.active{display:block}canvas{width:100%;height:100%;display:block}
 .hud{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;pointer-events:none;font-weight:900;text-shadow:0 2px 4px #000}.hud span{background:#111b;border:1px solid #ffffff22;border-radius:10px;padding:7px 10px;font-size:13px}
@@ -44,7 +44,7 @@ body{background:radial-gradient(ellipse at 50% 10%,#45301c 0,#1b1712 45%,#0d0d0c
 </section>
 <section class="view" id="select">
 <div class="section-title">КТО ЗА РУЛЁМ?</div><p class="sub">Выбирай своего легендарного пассажира.</p>
-<div class="preview"><div class="big-avatar" id="bigAvatar">🧢</div><div class="person-name" id="personName">ШЕФ</div><div class="sub">Все персонажи открыты</div></div>
+<div class="preview"><img class="big-avatar" id="bigAvatar" alt="Выбранный персонаж"><div class="person-name" id="personName">ШЕФ</div><div class="sub">Все персонажи открыты</div></div>
 <div class="roster" id="roster"></div><div class="actions"><button class="btn" id="confirmBtn">ЭТОТ ПОГНАЛ!</button><button class="btn secondary" id="backBtn">НАЗАД В ГАРАЖ</button></div>
 </section>
 <div id="game"><canvas id="canvas"></canvas><div class="hud"><span id="score">0 м</span><span id="gameBest">РЕКОРД 0</span></div><div class="controls"><button class="control" id="left">←</button><button class="control" id="right">→</button></div><div class="overlay" id="over"><div class="modal"><h2>ПРИЗЕМЛИЛСЯ 😵</h2><p id="result">Высота: 0 м</p><button class="btn" id="again">ЕЩЁ РАЗ</button><button class="btn secondary" id="toMenu" style="width:100%;margin-top:10px">В ГАРАЖ</button></div></div></div>
@@ -58,12 +58,25 @@ if (tg) {
   try { tg.setHeaderColor("#11100f"); tg.setBackgroundColor("#11100f"); } catch (_) {}
 }
 const $=id=>document.getElementById(id);
-const people=[["ШЕФ","🧢"],["ГОНЩИК","😎"],["МЕХАНИК","🧰"],["БАТЯ","🧔"],["ЛЕГЕНДА","🕶️"]];
+const people=[
+ {name:"В ШАПКЕ",kind:"beanie",color:"#17191d"},
+ {name:"В СОЛОМЕННОЙ ШЛЯПЕ",kind:"straw",color:"#26211c"},
+ {name:"НОМЕР 11",kind:"jersey",color:"#1764c5"},
+ {name:"В ЧЁРНОМ",kind:"black",color:"#17191d"}
+];
+function characterArt(p){
+ const hat=p.kind==="beanie"?'<path d="M37 48 Q39 12 70 12 Q101 12 103 48Z" fill="#17191d" stroke="#ddd" stroke-width="3"/><path d="M36 47 Q70 55 104 47" fill="none" stroke="#aaa" stroke-width="5"/>':p.kind==="straw"?'<path d="M25 47 Q70 26 115 47 L109 56 Q70 48 31 56Z" fill="#c6a45e" stroke="#6b4c27" stroke-width="3"/><path d="M43 43 Q45 14 70 14 Q95 14 97 43Z" fill="#d8bd7c" stroke="#6b4c27" stroke-width="3"/>':"";
+ const headTop=p.kind==="jersey"?'<path d="M45 31 Q70 5 95 31" fill="#b88758"/>':'';
+ const shirt=p.kind==="jersey"?'#1764c5':p.color;
+ const number=p.kind==="jersey"?'<text x="70" y="139" text-anchor="middle" font-size="32" font-weight="900" fill="white">11</text>':"";
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 210"><ellipse cx="70" cy="199" rx="43" ry="7" fill="#000" opacity=".3"/><path d="M23 205 L28 133 Q31 105 48 99 L92 99 Q109 105 112 133 L117 205Z" fill="'+shirt+'" stroke="#f4eee5" stroke-width="4"/>'+number+'<rect x="57" y="81" width="26" height="27" rx="9" fill="#d9a77f"/><ellipse cx="70" cy="57" rx="34" ry="41" fill="#e0b18c" stroke="#603f32" stroke-width="3"/>'+headTop+'<path d="M38 52 Q40 16 70 18 Q101 18 103 52 L96 43 Q70 31 44 45Z" fill="#34251d"/><circle cx="57" cy="59" r="3" fill="#241b18"/><circle cx="83" cy="59" r="3" fill="#241b18"/><path d="M60 76 Q70 82 80 76" fill="none" stroke="#7b4035" stroke-width="3" stroke-linecap="round"/>'+hat+'<path d="M28 132 L8 184 M112 132 L132 184" stroke="'+shirt+'" stroke-width="15" stroke-linecap="round"/><path d="M52 205 L48 180 M88 205 L92 180" stroke="#222" stroke-width="10"/><path d="M48 205 L35 207 M92 205 L105 207" stroke="#eee" stroke-width="6" stroke-linecap="round"/></svg>';
+}
+const characterImages=people.map(p=>{const im=new Image();im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(characterArt(p));return im;});
 let selected=0,best=Number(localStorage.getItem("sj-best")||0);
-$("bestTop").textContent="РЕКОРД: "+best;
+$("bestTop").textContent="РЕКОРД: "+best;preview();
 function show(id){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));$("game").classList.remove("active");$(id).classList.add("active")}
-function roster(){ $("roster").innerHTML="";people.forEach((p,i)=>{let b=document.createElement("button");b.className="person"+(i===selected?" selected":"");b.innerHTML='<span class="avatar">'+p[1]+'</span><small>'+p[0]+'</small>';b.onclick=()=>{selected=i;roster();preview()};$("roster").append(b)})}
-function preview(){$("bigAvatar").textContent=people[selected][1];$("personName").textContent=people[selected][0]}
+function roster(){ $("roster").innerHTML="";people.forEach((p,i)=>{let b=document.createElement("button");b.className="person"+(i===selected?" selected":"");let im=document.createElement("img");im.className="avatar";im.src=characterImages[i].src;im.alt=p.name;b.append(im);let label=document.createElement("small");label.textContent=p.name;b.append(label);b.onclick=()=>{selected=i;roster();preview()};$("roster").append(b)})}
+function preview(){$("bigAvatar").src=characterImages[selected].src;$("bigAvatar").alt=people[selected].name;$("personName").textContent=people[selected].name}
 $("chooseBtn").onclick=()=>{roster();preview();show("select")};$("backBtn").onclick=()=>show("home");$("confirmBtn").onclick=()=>show("home");$("playBtn").onclick=start;$("again").onclick=start;$("toMenu").onclick=()=>{ $("over").classList.remove("show");show("home")};
 const canvas=$("canvas"),ctx=canvas.getContext("2d");let W=360,H=650,player,platforms,score,camera,alive,keys={},raf,boosts=[];
 function resize(){let r=canvas.getBoundingClientRect();let d=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(r.width*d);canvas.height=Math.floor(r.height*d);W=r.width;H=r.height;ctx.setTransform(d,0,0,d,0,0)}new ResizeObserver(resize).observe(canvas);
@@ -78,7 +91,7 @@ if(player.y-camera<H*.38){let shift=H*.38-(player.y-camera);camera-=shift;score=
 for(let p of platforms){p.x+=p.vx;if(p.x<0||p.x+p.w>W)p.vx*=-1;let sy=p.y-camera;if(!p.hit&&sy>-30&&sy<H+20)carDraw(p,sy)}
 platforms=platforms.filter(p=>p.y-camera<H+60);while(platforms.length<11){let top=Math.min(...platforms.map(p=>p.y));let y=top-(75+Math.random()*34);let roll=Math.random();platforms.push(platform(y,Math.random()*(W-70),roll<.12?"spring":roll<.27?"move":roll<.38?"break":"normal"))}
 if(Math.random()<.002)boosts.push({x:Math.random()*(W-30),y:camera-100,v:0});for(let b of boosts){let sy=b.y-camera;ctx.font="24px sans-serif";ctx.fillText("🥤",b.x,sy);if(player.x<b.x+25&&player.x+player.w>b.x&&player.y<b.y-camera+25&&player.y+player.h>b.y-camera){player.vy=-14; b.y=1e9}}
-ctx.font="27px sans-serif";ctx.fillText(people[selected][1],player.x-2,player.y-camera+27);
+const hero=characterImages[selected];if(hero.complete&&hero.naturalWidth)ctx.drawImage(hero,player.x-13,player.y-camera-7,56,62);else{ctx.fillStyle="#f1c59a";ctx.fillRect(player.x,player.y-camera,player.w,player.h)}
 if(player.y-camera>H+30){finish();return}raf=requestAnimationFrame(loop)}
 function finish(){alive=false;cancelAnimationFrame(raf);best=Math.max(best,score);localStorage.setItem("sj-best",best);$("bestTop").textContent="РЕКОРД: "+best;$("gameBest").textContent="РЕКОРД "+best;$("result").textContent="Твоя высота: "+score+" м • Рекорд: "+best;$("over").classList.add("show")}
 function setKey(k,v){keys[k]=v}\ndocument.addEventListener("contextmenu",e=>{if(e.target.closest(".controls,canvas"))e.preventDefault()});
