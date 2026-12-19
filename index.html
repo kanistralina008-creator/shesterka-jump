@@ -19,7 +19,7 @@ body{background:radial-gradient(ellipse at 50% 10%,#45301c 0,#1b1712 45%,#0d0d0c
 .garage{flex:1;min-height:180px;position:relative;border:1px solid #493a29;border-radius:18px;overflow:hidden;background:linear-gradient(#25211d,#161513 68%,#272019)}
 .garage:before{content:"";position:absolute;left:0;right:0;bottom:0;height:35%;background:repeating-linear-gradient(90deg,#2c2823 0 2px,transparent 2px 38px),linear-gradient(#211e1a,#100f0e)}
 .neon{position:absolute;top:15px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#f8c64b;font-weight:900;letter-spacing:3px;font-size:12px;text-shadow:0 0 12px #f80}
-.car{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-size:94px;filter:drop-shadow(0 10px 8px #000);animation:float 3s ease-in-out infinite}
+.car{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:280px;height:110px;background-image:url("./assets/lada2106.webp?v=2");background-size:400% 100%;background-position:0 center;background-repeat:no-repeat;filter:drop-shadow(0 10px 8px #000);animation:float 3s ease-in-out infinite}
 .tools{position:absolute;top:54px;left:18px;font-size:28px;opacity:.8}.tools.right{left:auto;right:18px}
 @keyframes float{50%{transform:translate(-50%,-7px)}}
 .actions{display:grid;gap:10px;margin-top:14px}.btn{border:0;border-radius:14px;padding:15px 18px;font-size:15px;font-weight:950;letter-spacing:1px;background:var(--yellow);color:#21170b;box-shadow:0 5px 0 #a96a19;cursor:pointer}.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a96a19}.btn.secondary{background:#28231d;color:#f1dfbd;border:1px solid #554431;box-shadow:none}.hint{text-align:center;color:#8f8475;font-size:10px;margin-top:12px}
@@ -31,7 +31,7 @@ body{background:radial-gradient(ellipse at 50% 10%,#45301c 0,#1b1712 45%,#0d0d0c
 .controls{position:absolute;bottom:15px;left:14px;right:14px;display:flex;justify-content:space-between;pointer-events:none}.control{pointer-events:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;width:68px;height:68px;border-radius:50%;border:1px solid #ffffff55;background:#1119;color:white;font-size:28px;font-weight:900;touch-action:none}
 .overlay{position:absolute;inset:0;background:#080807d9;display:none;align-items:center;justify-content:center;padding:24px;text-align:center}.overlay.show{display:flex}.modal{width:100%;border:1px solid #624b2e;border-radius:20px;padding:24px;background:#1b1814}.modal h2{color:var(--yellow);font-size:29px;margin:0 0 8px}.modal p{color:#c5b8a5;font-size:13px;margin:8px 0 20px}
 .footer{font-size:10px;color:#786e61;text-align:center;margin-top:10px}
-@media(max-height:650px){.hero{margin:0}.hero h1{font-size:38px}.garage{min-height:130px}.car{font-size:72px}.view{padding-top:5px}.actions{margin-top:9px}.hint{margin-top:7px}}
+@media(max-height:650px){.hero{margin:0}.hero h1{font-size:38px}.garage{min-height:130px}.car{width:220px;height:86px}.view{padding-top:5px}.actions{margin-top:9px}.hint{margin-top:7px}}
 </style>
 </head>
 <body><div id="app"><main class="shell">
@@ -58,19 +58,19 @@ if (tg) {
   try { tg.setHeaderColor("#11100f"); tg.setBackgroundColor("#11100f"); } catch (_) {}
 }
 const $=id=>document.getElementById(id);
-const characterSheet=new Image();
-const ladaSheet=new Image();ladaSheet.src="./assets/lada2106.webp?v=1";
+const characterSheet=new Image();characterSheet.src="./assets/characters.webp?v=2";
+const ladaSheet=new Image();ladaSheet.src="./assets/lada2106.webp?v=2";
 let sheetReady=false;
-fetch("./characters.webp.b64?v=5").then(r=>{if(!r.ok)throw new Error("Не загрузились спрайты");return r.text()}).then(b64=>{characterSheet.onload=()=>{sheetReady=true;preview();if($("roster").children.length)roster()};characterSheet.src="data:image/webp;base64,"+b64.trim()}).catch(err=>console.error(err));
-const characterCell={w:30,h:72};
+characterSheet.onload=()=>{sheetReady=true;preview();if($("roster").children.length)roster()};
+characterSheet.onerror=()=>console.error("Не загрузились спрайты персонажей");
 const people=[
  {name:"В ШАПКЕ",kind:"beanie"},
  {name:"В СОЛОМЕННОЙ ШЛЯПЕ",kind:"straw"},
  {name:"НОМЕР 11",kind:"jersey"},
  {name:"В ЧЁРНОМ",kind:"black"}
 ];
-function setPortrait(el,index){el.style.backgroundImage=sheetReady?'url("'+characterSheet.src+'")':"none";el.style.backgroundPosition=(index*100/3)+"% center";}
-function drawHero(index,x,y,w,h){if(sheetReady&&characterSheet.naturalWidth)ctx.drawImage(characterSheet,index*30,0,30,72,x,y,w,h);else{ctx.fillStyle="#e0b18c";ctx.beginPath();ctx.arc(x+w/2,y+12,9,0,Math.PI*2);ctx.fill();ctx.fillStyle=index===2?"#1764c5":"#17191d";ctx.fillRect(x+5,y+22,w-10,h-22)}}
+function setPortrait(el,index){el.style.backgroundImage='url("./assets/characters.webp?v=2")';el.style.backgroundPosition=(index*100/3)+"% center";}
+function drawHero(index,x,y,w,h){if(sheetReady&&characterSheet.naturalWidth)ctx.drawImage(characterSheet,index*96,0,96,180,x,y,w,h);else{ctx.fillStyle="#e0b18c";ctx.beginPath();ctx.arc(x+w/2,y+12,9,0,Math.PI*2);ctx.fill();ctx.fillStyle=index===2?"#1764c5":"#17191d";ctx.fillRect(x+5,y+22,w-10,h-22)}}
 let selected=0,best=0;try{best=Number(window.localStorage.getItem("sj-best")||0)}catch(_){best=0}
 $("bestTop").textContent="РЕКОРД: "+best;preview();
 function show(id){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));$("game").classList.remove("active");$(id).classList.add("active")}
@@ -101,53 +101,13 @@ $("roster").onclick=e=>{
 };
 const canvas=$("canvas"),ctx=canvas.getContext("2d");let W=360,H=650,player,platforms,score,camera,alive,keys={},raf,boosts=[];
 function resize(){let r=canvas.getBoundingClientRect();let d=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(r.width*d);canvas.height=Math.floor(r.height*d);W=r.width;H=r.height;ctx.setTransform(d,0,0,d,0,0)}if(typeof ResizeObserver!=="undefined"){new ResizeObserver(resize).observe(canvas)}else{window.addEventListener("resize",resize);resize()}
-function platform(y,x,type="normal"){return{x,y,w:112,h:22,type,vx:type==="move"?(Math.random()<.5?-1:1)*1.1:0,hit:false}}
-function start(){show("game");resize();$("over").classList.remove("show");$("gameBest").textContent="РЕКОРД "+best;score=0;camera=0;alive=true;keys={};player={x:W/2-15,y:H-110,vx:0,vy:-8.7,w:30,h:34};platforms=[platform(H-55,W/2-56)];boosts=[];for(let y=H-140;y>-H;y-=82+Math.random()*24){const p=platform(y,Math.random()*(W-120),Math.random()<.13?"break":Math.random()<.18?"move":"normal");platforms.push(p);if(Math.random()<.28)boosts.push({x:p.x+p.w/2-12,y:p.y-42,type:Math.random()<.5?"coin":"soda",taken:false})}loop()}
+function platform(y,x,type="normal"){return{x,y,w:128,h:56,type,vx:type==="move"?(Math.random()<.5?-1:1)*1.1:0,hit:false}}
+function start(){show("game");resize();$("over").classList.remove("show");$("gameBest").textContent="РЕКОРД "+best;score=0;camera=0;alive=true;keys={};player={x:W/2-17,y:H-110,vx:0,vy:-8.7,w:34,h:50};platforms=[platform(H-55,W/2-64)];boosts=[];for(let y=H-140;y>-H;y-=82+Math.random()*24){const p=platform(y,Math.random()*(W-128),Math.random()<.13?"break":Math.random()<.18?"move":"normal");platforms.push(p);if(Math.random()<.28)boosts.push({x:p.x+p.w/2-12,y:p.y-42,type:Math.random()<.5?"coin":"soda",taken:false})}loop()}
 function carDraw(p,sy){
- const x=p.x,y=sy;
- if(ladaSheet.complete&&ladaSheet.naturalWidth>=384){
+ if(ladaSheet.complete&&ladaSheet.naturalWidth>=512){
   const frame=p.type==="move"?1:p.type==="spring"?2:p.type==="break"?3:0;
-  ctx.drawImage(ladaSheet,frame*96,0,96,36,x,y,112,42);
-  return;
+  ctx.drawImage(ladaSheet,frame*128,0,128,56,p.x,sy,128,56);
  }
- const paint=p.type==="break"?"#a7a7a7":p.type==="move"?"#d5a12b":p.type==="spring"?"#3d9b61":"#bd3328";
- ctx.save();ctx.translate(x,y);
- // Full-size side-view VAZ-2106 silhouette, drawn as a recognizable classic sedan.
- // Wheels and arches.
- for(const wx of [25,88]){
-  ctx.fillStyle="#101112";ctx.beginPath();ctx.arc(wx,38,12,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#aeb3b7";ctx.beginPath();ctx.arc(wx,38,7.2,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#555b60";ctx.beginPath();ctx.arc(wx,38,3.2,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle="#e0e0e0";ctx.lineWidth=1;ctx.beginPath();ctx.arc(wx,38,5.5,0,Math.PI*2);ctx.stroke();
- }
- ctx.fillStyle=paint;ctx.strokeStyle="#171717";ctx.lineWidth=2;
- ctx.beginPath();
- ctx.moveTo(3,28);ctx.lineTo(7,20);ctx.lineTo(19,17);ctx.lineTo(29,6);
- ctx.quadraticCurveTo(32,3,38,3);ctx.lineTo(72,3);ctx.quadraticCurveTo(77,3,81,8);
- ctx.lineTo(91,18);ctx.lineTo(104,20);ctx.lineTo(109,26);ctx.lineTo(109,34);
- ctx.lineTo(101,35);ctx.quadraticCurveTo(97,22,88,22);ctx.quadraticCurveTo(78,22,75,35);
- ctx.lineTo(38,35);ctx.quadraticCurveTo(35,22,25,22);ctx.quadraticCurveTo(14,22,12,35);
- ctx.lineTo(4,35);ctx.closePath();ctx.fill();ctx.stroke();
- // Four-door cabin glazing, pillars and chrome window surrounds.
- ctx.fillStyle="#263d4a";ctx.strokeStyle="#d9d9d1";ctx.lineWidth=1.5;
- ctx.beginPath();ctx.moveTo(32,7);ctx.lineTo(51,7);ctx.lineTo(51,17);ctx.lineTo(22,17);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.beginPath();ctx.moveTo(55,7);ctx.lineTo(72,7);ctx.lineTo(81,17);ctx.lineTo(55,17);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.strokeStyle="#202020";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(53,6);ctx.lineTo(53,33);ctx.moveTo(83,17);ctx.lineTo(83,33);ctx.stroke();
- // Door seams, handles and the long chrome side moulding.
- ctx.strokeStyle="#6b2622";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(53,19);ctx.lineTo(53,32);ctx.moveTo(83,19);ctx.lineTo(83,32);ctx.stroke();
- ctx.fillStyle="#eeeeea";ctx.fillRect(40,20,6,1.8);ctx.fillRect(68,20,6,1.8);
- ctx.fillStyle="#d9d9d9";ctx.fillRect(10,29,91,1.4);
- // Classic chrome bumpers, rectangular lamps, grille and indicators.
- ctx.fillStyle="#d5d5d5";ctx.fillRect(1,25,8,3);ctx.fillRect(104,25,7,3);
- ctx.fillStyle="#f5e8bd";ctx.fillRect(105,20,4,5);ctx.fillStyle="#a52b20";ctx.fillRect(4,20,4,5);
- ctx.fillStyle="#c7c7c7";ctx.fillRect(1,22,7,5);
- ctx.fillStyle="#555";for(let i=0;i<5;i++)ctx.fillRect(2+i,23,0.7,4);
- ctx.fillStyle="#f7f1d8";ctx.beginPath();ctx.arc(107,22,2.1,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#171717";ctx.fillRect(13,17,5,2);
- // Small side mirror and classic roofline highlight.
- ctx.fillStyle="#222";ctx.fillRect(77,12,4,2);ctx.strokeStyle="#f4e3bd";ctx.lineWidth=.8;
- ctx.beginPath();ctx.moveTo(31,5);ctx.lineTo(72,5);ctx.stroke();
- ctx.restore();
 }
 function loop(){if(!alive)return;ctx.clearRect(0,0,W,H);let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#172a39");sky.addColorStop(1,"#34251a");ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
 for(let i=0;i<7;i++){let x=(i*83+((camera*.18)%83));ctx.fillStyle="#ffffff12";ctx.fillRect(W-x-20,(i*97)%H,2,30)}
@@ -164,7 +124,7 @@ function drawItem(b,sy){
 }
 for(let b of boosts){if(b.taken)continue;const sy=b.y-camera;drawItem(b,sy);if(player.x<b.x+24&&player.x+player.w>b.x&&player.y<b.y+24&&player.y+player.h>b.y){b.taken=true;player.vy=-14.2;if(b.type==="coin"){score+=25;$("score").textContent=score+" м"}}}
 boosts=boosts.filter(b=>!b.taken&&b.y-camera<H+100);
-const hero=characterSheet;if(hero.complete&&hero.naturalWidth)drawHero(selected,player.x-10,player.y-camera-7,50,62);else{drawHero(selected,player.x-10,player.y-camera-7,50,62)}
+const hero=characterSheet;if(hero.complete&&hero.naturalWidth)drawHero(selected,player.x-9,player.y-camera-36,52,86);else{drawHero(selected,player.x-10,player.y-camera-7,50,62)}
 if(player.y-camera>H+30){finish();return}raf=requestAnimationFrame(loop)}
 function finish(){alive=false;cancelAnimationFrame(raf);best=Math.max(best,score);try{window.localStorage.setItem("sj-best",best)}catch(_){}$("bestTop").textContent="РЕКОРД: "+best;$("gameBest").textContent="РЕКОРД "+best;$("result").textContent="Твоя высота: "+score+" м • Рекорд: "+best;$("over").classList.add("show")}
 function setKey(k,v){keys[k]=v}
