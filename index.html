@@ -49,7 +49,14 @@ body{background:radial-gradient(ellipse at 50% 10%,#45301c 0,#1b1712 45%,#0d0d0c
 </section>
 <div id="game"><canvas id="canvas"></canvas><div class="hud"><span id="score">0 м</span><span id="gameBest">РЕКОРД 0</span></div><div class="controls"><button class="control" id="left">←</button><button class="control" id="right">→</button></div><div class="overlay" id="over"><div class="modal"><h2>ПРИЗЕМЛИЛСЯ 😵</h2><p id="result">Высота: 0 м</p><button class="btn" id="again">ЕЩЁ РАЗ</button><button class="btn secondary" id="toMenu" style="width:100%;margin-top:10px">В ГАРАЖ</button></div></div></div>
 </main></div>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
+const tg = window.Telegram?.WebApp;
+if (tg) {
+  tg.ready();
+  tg.expand();
+  try { tg.setHeaderColor("#11100f"); tg.setBackgroundColor("#11100f"); } catch (_) {}
+}
 const $=id=>document.getElementById(id);
 const people=[["ШЕФ","🧢"],["ГОНЩИК","😎"],["МЕХАНИК","🧰"],["БАТЯ","🧔"],["ЛЕГЕНДА","🕶️"]];
 let selected=0,best=Number(localStorage.getItem("sj-best")||0);
