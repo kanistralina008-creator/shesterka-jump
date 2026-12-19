@@ -58,19 +58,19 @@ if (tg) {
   try { tg.setHeaderColor("#11100f"); tg.setBackgroundColor("#11100f"); } catch (_) {}
 }
 const $=id=>document.getElementById(id);
-const characterSheet=new Image();characterSheet.src="./assets/characters.webp?v=2";
+const characterSheet=new Image();characterSheet.src="./assets/characters.webp?v=3";
 const ladaSheet=new Image();ladaSheet.src="./assets/lada2106.webp?v=2";
 let sheetReady=false;
 characterSheet.onload=()=>{sheetReady=true;preview();if($("roster").children.length)roster()};
-characterSheet.onerror=()=>console.error("Не загрузились спрайты персонажей");
+characterSheet.onerror=()=>{sheetReady=false;console.error("Не загрузились спрайты персонажей");$("personName").textContent="СПРАЙТЫ НЕ ЗАГРУЗИЛИСЬ";};
 const people=[
  {name:"В ШАПКЕ",kind:"beanie"},
  {name:"В СОЛОМЕННОЙ ШЛЯПЕ",kind:"straw"},
  {name:"НОМЕР 11",kind:"jersey"},
  {name:"В ЧЁРНОМ",kind:"black"}
 ];
-function setPortrait(el,index){el.style.backgroundImage='url("./assets/characters.webp?v=2")';el.style.backgroundPosition=(index*100/3)+"% center";}
-function drawHero(index,x,y,w,h){if(sheetReady&&characterSheet.naturalWidth)ctx.drawImage(characterSheet,index*96,0,96,180,x,y,w,h);else{ctx.fillStyle="#e0b18c";ctx.beginPath();ctx.arc(x+w/2,y+12,9,0,Math.PI*2);ctx.fill();ctx.fillStyle=index===2?"#1764c5":"#17191d";ctx.fillRect(x+5,y+22,w-10,h-22)}}
+function setPortrait(el,index){el.style.backgroundImage='url("./assets/characters.webp?v=3")';el.style.backgroundPosition=(index*100/3)+"% center";}
+function drawHero(index,x,y,w,h){if(sheetReady&&characterSheet.naturalWidth){const fw=characterSheet.naturalWidth/4;const fh=characterSheet.naturalHeight;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(characterSheet,index*fw,0,fw,fh,x,y,w,h)}else{ctx.fillStyle="#e0b18c";ctx.beginPath();ctx.arc(x+w/2,y+12,9,0,Math.PI*2);ctx.fill();ctx.fillStyle=index===2?"#1764c5":"#17191d";ctx.fillRect(x+5,y+22,w-10,h-22)}}
 let selected=0,best=0;try{best=Number(window.localStorage.getItem("sj-best")||0)}catch(_){best=0}
 $("bestTop").textContent="РЕКОРД: "+best;preview();
 function show(id){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));$("game").classList.remove("active");$(id).classList.add("active")}
