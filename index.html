@@ -155,14 +155,14 @@ player.vx=(keys.left?-4.1:0)+(keys.right?4.1:0);player.x+=player.vx;player.vy+=.
 if(player.vy>0){for(let p of platforms){let sy=p.y-camera;if(!p.hit&&oldY+player.h<=p.y+4&&player.y+player.h>=p.y&&player.x+player.w>p.x+8&&player.x<p.x+p.w-8){if(p.type==="break")p.hit=true;player.vy=p.type==="spring"?-14.2:-9.1;break}}}
 if(player.y-camera<H*.38){let shift=H*.38-(player.y-camera);camera-=shift;score=Math.max(score,Math.floor(-camera/10));$("score").textContent=score+" м"}
 for(let p of platforms){p.x+=p.vx;if(p.x<0||p.x+p.w>W)p.vx*=-1;let sy=p.y-camera;if(!p.hit&&sy>-30&&sy<H+20)carDraw(p,sy)}
-platforms=platforms.filter(p=>p.y-camera<H+60);while(platforms.length<11){let top=Math.min(...platforms.map(p=>p.y));let y=top-(75+Math.random()*34);let roll=Math.random();platforms.push(platform(y,Math.random()*(W-120),roll<.12?"spring":roll<.27?"move":roll<.38?"break":"normal"))}
+platforms=platforms.filter(p=>p.y-camera<H+60);while(platforms.length<11){let top=Math.min(...platforms.map(p=>p.y));let y=top-(82+Math.random()*24);let roll=Math.random();let p=platform(y,Math.random()*(W-120),roll<.12?"spring":roll<.27?"move":roll<.38?"break":"normal");platforms.push(p);if(Math.random()<.28)boosts.push({x:p.x+p.w/2-12,y:p.y-42,type:Math.random()<.5?"coin":"soda",taken:false})}
 function drawItem(b,sy){
  ctx.save();ctx.translate(b.x,sy);
  if(b.type==="coin"){ctx.fillStyle="#ffcc32";ctx.strokeStyle="#8b4d13";ctx.lineWidth=2;ctx.beginPath();ctx.arc(12,12,10,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#8b4d13";ctx.font="bold 13px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("₽",12,12)}
  else{ctx.fillStyle="#e9e9e9";ctx.strokeStyle="#333";ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(4,2,16,24,4);ctx.fill();ctx.stroke();ctx.fillStyle="#e63c30";ctx.fillRect(4,9,16,8);ctx.fillStyle="#fff";ctx.font="bold 6px system-ui";ctx.textAlign="center";ctx.fillText("0.0",12,15);ctx.fillStyle="#ddd";ctx.fillRect(9,0,6,3)}
  ctx.restore();
 }
-for(let b of boosts){if(b.taken)continue;const sy=b.y-camera;drawItem(b,sy);if(player.x<b.x+24&&player.x+player.w>b.x&&player.y<b.y+24&&player.y+player.h>b.y){b.taken=true;player.vy=-14.2;if(b.type==="coin")score+=25}}
+for(let b of boosts){if(b.taken)continue;const sy=b.y-camera;drawItem(b,sy);if(player.x<b.x+24&&player.x+player.w>b.x&&player.y<b.y+24&&player.y+player.h>b.y){b.taken=true;player.vy=-14.2;if(b.type==="coin"){score+=25;$("score").textContent=score+" м"}}}
 boosts=boosts.filter(b=>!b.taken&&b.y-camera<H+100);
 const hero=characterSheet;if(hero.complete&&hero.naturalWidth)drawHero(selected,player.x-10,player.y-camera-7,50,62);else{drawHero(selected,player.x-10,player.y-camera-7,50,62)}
 if(player.y-camera>H+30){finish();return}raf=requestAnimationFrame(loop)}
