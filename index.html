@@ -59,6 +59,7 @@ if (tg) {
 }
 const $=id=>document.getElementById(id);
 const characterSheet=new Image();
+const ladaSheet=new Image();ladaSheet.src="./assets/lada2106.webp?v=1";
 let sheetReady=false;
 fetch("./characters.webp.b64?v=5").then(r=>{if(!r.ok)throw new Error("Не загрузились спрайты");return r.text()}).then(b64=>{characterSheet.onload=()=>{sheetReady=true;preview();if($("roster").children.length)roster()};characterSheet.src="data:image/webp;base64,"+b64.trim()}).catch(err=>console.error(err));
 const characterCell={w:30,h:72};
@@ -104,6 +105,11 @@ function platform(y,x,type="normal"){return{x,y,w:112,h:22,type,vx:type==="move"
 function start(){show("game");resize();$("over").classList.remove("show");$("gameBest").textContent="РЕКОРД "+best;score=0;camera=0;alive=true;keys={};player={x:W/2-15,y:H-110,vx:0,vy:-8.7,w:30,h:34};platforms=[platform(H-55,W/2-33)];for(let y=H-140;y>-H;y-=76+Math.random()*30)platforms.push(platform(y,Math.random()*(W-120),Math.random()<.13?"break":Math.random()<.18?"move":"normal"));loop()}
 function carDraw(p,sy){
  const x=p.x,y=sy;
+ if(ladaSheet.complete&&ladaSheet.naturalWidth>=384){
+  const frame=p.type==="move"?1:p.type==="spring"?2:p.type==="break"?3:0;
+  ctx.drawImage(ladaSheet,frame*96,0,96,36,x,y,112,42);
+  return;
+ }
  const paint=p.type==="break"?"#a7a7a7":p.type==="move"?"#d5a12b":p.type==="spring"?"#3d9b61":"#bd3328";
  ctx.save();ctx.translate(x,y);
  // Full-size side-view VAZ-2106 silhouette, drawn as a recognizable classic sedan.
