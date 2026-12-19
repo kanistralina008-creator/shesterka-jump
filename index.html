@@ -80,7 +80,12 @@ function preview(){const el=$("bigAvatar");setPortrait(el,selected);el.setAttrib
 function bindButton(id,action){
  const el=$(id);if(!el)return;
  el.type="button";
- el.onclick=e=>{e.preventDefault();action()};
+ let last=0;
+ const run=e=>{if(e){e.preventDefault();e.stopPropagation()}const now=Date.now();if(now-last<450)return;last=now;action()};
+ // Pointer activation is handled directly; click remains as keyboard/accessibility fallback.
+ el.addEventListener("pointerup",run,{passive:false});
+ el.addEventListener("click",e=>{if(e.detail===0)run(e);else e.preventDefault()});
+ el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();run(e)}});
 }
 bindButton("chooseBtn",()=>{roster();preview();show("select")});
 bindButton("backBtn",()=>show("home"));
@@ -95,31 +100,47 @@ $("roster").onclick=e=>{
 };
 const canvas=$("canvas"),ctx=canvas.getContext("2d");let W=360,H=650,player,platforms,score,camera,alive,keys={},raf,boosts=[];
 function resize(){let r=canvas.getBoundingClientRect();let d=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(r.width*d);canvas.height=Math.floor(r.height*d);W=r.width;H=r.height;ctx.setTransform(d,0,0,d,0,0)}if(typeof ResizeObserver!=="undefined"){new ResizeObserver(resize).observe(canvas)}else{window.addEventListener("resize",resize);resize()}
-function platform(y,x,type="normal"){return{x,y,w:66,h:18,type,vx:type==="move"?(Math.random()<.5?-1:1)*1.1:0,hit:false}}
-function start(){show("game");resize();$("over").classList.remove("show");$("gameBest").textContent="РЕКОРД "+best;score=0;camera=0;alive=true;keys={};player={x:W/2-15,y:H-110,vx:0,vy:-8.7,w:30,h:34};platforms=[platform(H-55,W/2-33)];for(let y=H-140;y>-H;y-=76+Math.random()*30)platforms.push(platform(y,Math.random()*(W-75),Math.random()<.13?"break":Math.random()<.18?"move":"normal"));loop()}
+function platform(y,x,type="normal"){return{x,y,w:112,h:22,type,vx:type==="move"?(Math.random()<.5?-1:1)*1.1:0,hit:false}}
+function start(){show("game");resize();$("over").classList.remove("show");$("gameBest").textContent="РЕКОРД "+best;score=0;camera=0;alive=true;keys={};player={x:W/2-15,y:H-110,vx:0,vy:-8.7,w:30,h:34};platforms=[platform(H-55,W/2-33)];for(let y=H-140;y>-H;y-=76+Math.random()*30)platforms.push(platform(y,Math.random()*(W-120),Math.random()<.13?"break":Math.random()<.18?"move":"normal"));loop()}
 function carDraw(p,sy){
  const x=p.x,y=sy;
- const paint=p.type==="break"?"#9b9b9b":p.type==="move"?"#d6a52f":p.type==="spring"?"#318d54":"#bd3328";
+ const paint=p.type==="break"?"#a7a7a7":p.type==="move"?"#d5a12b":p.type==="spring"?"#3d9b61":"#bd3328";
  ctx.save();ctx.translate(x,y);
- // Recognizable side silhouette of a classic VAZ-2106.
- ctx.fillStyle="#090909";
- for(const wx of [16,60]){ctx.beginPath();ctx.arc(wx,27,7.2,0,Math.PI*2);ctx.fill();}
- ctx.fillStyle="#bcbcbc";
- for(const wx of [16,60]){ctx.beginPath();ctx.arc(wx,27,3.8,0,Math.PI*2);ctx.fill();ctx.fillStyle="#555";ctx.beginPath();ctx.arc(wx,27,1.5,0,Math.PI*2);ctx.fill();}
- ctx.fillStyle=paint;ctx.strokeStyle="#171717";ctx.lineWidth=1.5;
- ctx.beginPath();ctx.moveTo(2,20);ctx.lineTo(5,14);ctx.lineTo(16,12);ctx.lineTo(24,3);ctx.lineTo(51,3);ctx.lineTo(61,12);ctx.lineTo(73,14);ctx.lineTo(76,19);ctx.lineTo(76,27);ctx.lineTo(2,27);ctx.closePath();ctx.fill();ctx.stroke();
- // Chrome-framed front and rear side windows.
- ctx.fillStyle="#243d4a";ctx.strokeStyle="#d8d8d0";ctx.lineWidth=1;
- ctx.beginPath();ctx.moveTo(26,5);ctx.lineTo(38,5);ctx.lineTo(38,12);ctx.lineTo(19,12);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.beginPath();ctx.moveTo(41,5);ctx.lineTo(51,5);ctx.lineTo(59,12);ctx.lineTo(41,12);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.strokeStyle="#242424";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(39.5,4);ctx.lineTo(39.5,25);ctx.stroke();
- // Chrome bumpers, side strip, door handles, classic grille and lamps.
- ctx.fillStyle="#d0d0d0";ctx.fillRect(1,19,6,2);ctx.fillRect(71,19,6,2);ctx.fillRect(9,21,62,1);
- ctx.fillStyle="#eee8d1";ctx.fillRect(3,14,4,4);ctx.fillStyle="#a31d19";ctx.fillRect(71,14,4,4);
- ctx.fillStyle="#bcbcbc";ctx.fillRect(8,16,5,6);
- for(let i=0;i<4;i++){ctx.fillStyle="#555";ctx.fillRect(9+i,17,0.6,4);}
- ctx.fillStyle="#eee";ctx.beginPath();ctx.arc(5,17.5,1.4,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#1a1a1a";ctx.fillRect(29,15,4,1.2);ctx.fillRect(45,15,4,1.2);
+ // Full-size side-view VAZ-2106 silhouette, drawn as a recognizable classic sedan.
+ // Wheels and arches.
+ for(const wx of [25,88]){
+  ctx.fillStyle="#101112";ctx.beginPath();ctx.arc(wx,38,12,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#aeb3b7";ctx.beginPath();ctx.arc(wx,38,7.2,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#555b60";ctx.beginPath();ctx.arc(wx,38,3.2,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#e0e0e0";ctx.lineWidth=1;ctx.beginPath();ctx.arc(wx,38,5.5,0,Math.PI*2);ctx.stroke();
+ }
+ ctx.fillStyle=paint;ctx.strokeStyle="#171717";ctx.lineWidth=2;
+ ctx.beginPath();
+ ctx.moveTo(3,28);ctx.lineTo(7,20);ctx.lineTo(19,17);ctx.lineTo(29,6);
+ ctx.quadraticCurveTo(32,3,38,3);ctx.lineTo(72,3);ctx.quadraticCurveTo(77,3,81,8);
+ ctx.lineTo(91,18);ctx.lineTo(104,20);ctx.lineTo(109,26);ctx.lineTo(109,34);
+ ctx.lineTo(101,35);ctx.quadraticCurveTo(97,22,88,22);ctx.quadraticCurveTo(78,22,75,35);
+ ctx.lineTo(38,35);ctx.quadraticCurveTo(35,22,25,22);ctx.quadraticCurveTo(14,22,12,35);
+ ctx.lineTo(4,35);ctx.closePath();ctx.fill();ctx.stroke();
+ // Four-door cabin glazing, pillars and chrome window surrounds.
+ ctx.fillStyle="#263d4a";ctx.strokeStyle="#d9d9d1";ctx.lineWidth=1.5;
+ ctx.beginPath();ctx.moveTo(32,7);ctx.lineTo(51,7);ctx.lineTo(51,17);ctx.lineTo(22,17);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.moveTo(55,7);ctx.lineTo(72,7);ctx.lineTo(81,17);ctx.lineTo(55,17);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.strokeStyle="#202020";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(53,6);ctx.lineTo(53,33);ctx.moveTo(83,17);ctx.lineTo(83,33);ctx.stroke();
+ // Door seams, handles and the long chrome side moulding.
+ ctx.strokeStyle="#6b2622";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(53,19);ctx.lineTo(53,32);ctx.moveTo(83,19);ctx.lineTo(83,32);ctx.stroke();
+ ctx.fillStyle="#eeeeea";ctx.fillRect(40,20,6,1.8);ctx.fillRect(68,20,6,1.8);
+ ctx.fillStyle="#d9d9d9";ctx.fillRect(10,29,91,1.4);
+ // Classic chrome bumpers, rectangular lamps, grille and indicators.
+ ctx.fillStyle="#d5d5d5";ctx.fillRect(1,25,8,3);ctx.fillRect(104,25,7,3);
+ ctx.fillStyle="#f5e8bd";ctx.fillRect(105,20,4,5);ctx.fillStyle="#a52b20";ctx.fillRect(4,20,4,5);
+ ctx.fillStyle="#c7c7c7";ctx.fillRect(1,22,7,5);
+ ctx.fillStyle="#555";for(let i=0;i<5;i++)ctx.fillRect(2+i,23,0.7,4);
+ ctx.fillStyle="#f7f1d8";ctx.beginPath();ctx.arc(107,22,2.1,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#171717";ctx.fillRect(13,17,5,2);
+ // Small side mirror and classic roofline highlight.
+ ctx.fillStyle="#222";ctx.fillRect(77,12,4,2);ctx.strokeStyle="#f4e3bd";ctx.lineWidth=.8;
+ ctx.beginPath();ctx.moveTo(31,5);ctx.lineTo(72,5);ctx.stroke();
  ctx.restore();
 }
 function loop(){if(!alive)return;ctx.clearRect(0,0,W,H);let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#172a39");sky.addColorStop(1,"#34251a");ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
@@ -128,7 +149,7 @@ player.vx=(keys.left?-4.1:0)+(keys.right?4.1:0);player.x+=player.vx;player.vy+=.
 if(player.vy>0){for(let p of platforms){let sy=p.y-camera;if(!p.hit&&oldY+player.h<=p.y-camera+4&&player.y+player.h>=sy&&player.x+player.w>p.x&&player.x<p.x+p.w){if(p.type==="break"){p.hit=true}else{player.vy=p.type==="spring"?-13.5:-8.8}if(p.type==="spring")player.vy=-13.5;break}}}
 if(player.y-camera<H*.38){let shift=H*.38-(player.y-camera);camera-=shift;score=Math.max(score,Math.floor(-camera/10));$("score").textContent=score+" м"}
 for(let p of platforms){p.x+=p.vx;if(p.x<0||p.x+p.w>W)p.vx*=-1;let sy=p.y-camera;if(!p.hit&&sy>-30&&sy<H+20)carDraw(p,sy)}
-platforms=platforms.filter(p=>p.y-camera<H+60);while(platforms.length<11){let top=Math.min(...platforms.map(p=>p.y));let y=top-(75+Math.random()*34);let roll=Math.random();platforms.push(platform(y,Math.random()*(W-70),roll<.12?"spring":roll<.27?"move":roll<.38?"break":"normal"))}
+platforms=platforms.filter(p=>p.y-camera<H+60);while(platforms.length<11){let top=Math.min(...platforms.map(p=>p.y));let y=top-(75+Math.random()*34);let roll=Math.random();platforms.push(platform(y,Math.random()*(W-120),roll<.12?"spring":roll<.27?"move":roll<.38?"break":"normal"))}
 if(Math.random()<.002)boosts.push({x:Math.random()*(W-30),y:camera-100,v:0});for(let b of boosts){let sy=b.y-camera;ctx.font="24px sans-serif";ctx.fillText("🥤",b.x,sy);if(player.x<b.x+25&&player.x+player.w>b.x&&player.y<b.y-camera+25&&player.y+player.h>b.y-camera){player.vy=-14; b.y=1e9}}
 const hero=characterSheet;if(hero.complete&&hero.naturalWidth)drawHero(selected,player.x-10,player.y-camera-7,50,62);else{drawHero(selected,player.x-10,player.y-camera-7,50,62)}
 if(player.y-camera>H+30){finish();return}raf=requestAnimationFrame(loop)}
