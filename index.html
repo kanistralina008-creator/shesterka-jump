@@ -79,7 +79,7 @@ function drawHero(index,x,y,w,h){if(sheetReady&&characterSheet.naturalWidth)ctx.
 let selected=0,best=0;try{best=Number(window.localStorage.getItem("sj-best")||0)}catch(_){best=0}
 $("bestTop").textContent="РЕКОРД: "+best;preview();
 function show(id){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));$("game").classList.remove("active");$(id).classList.add("active")}
-function roster(){ $("roster").innerHTML="";people.forEach((p,i)=>{let b=document.createElement("button");b.type="button";b.className="person"+(i===selected?" selected":"");let im=document.createElement("div");im.className="avatar";im.setAttribute("aria-label",p.name);setPortrait(im,i);let label=document.createElement("small");label.textContent=p.name;b.append(im,label);b.addEventListener("click",()=>{selected=i;roster();preview()});$("roster").append(b)})}
+function roster(){ $("roster").innerHTML="";people.forEach((p,i)=>{let b=document.createElement("button");b.type="button";b.className="person"+(i===selected?" selected":"");let im=document.createElement("div");im.className="avatar";im.setAttribute("aria-label",p.name);setPortrait(im,i);let label=document.createElement("small");label.textContent=p.name;b.append(im,label);$("roster").append(b)})}
 function preview(){const el=$("bigAvatar");setPortrait(el,selected);el.setAttribute("aria-label",people[selected].name);$("personName").textContent=people[selected].name}
 // Единый делегированный обработчик: меню не зависит от отдельных onclick на кнопках.
 document.addEventListener("click",e=>{
