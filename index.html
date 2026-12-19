@@ -69,9 +69,9 @@ const people=[
  {name:"НОМЕР 11",kind:"jersey"},
  {name:"В ЧЁРНОМ",kind:"black"}
 ];
-function setPortrait(el,index){el.style.backgroundImage='url("./assets/characters.webp?v=3")';el.style.backgroundPosition=(index*100/3)+"% center";}
-function drawHero(index,x,y,w,h){
- const c=ctx,sc=w/64,sy=h/120;c.save();c.translate(x,y);c.scale(sc,sy);
+function setPortrait(el,index){el.style.backgroundImage="none";el.innerHTML="";const cv=document.createElement("canvas");cv.width=96;cv.height=180;cv.style.width="100%";cv.style.height="100%";cv.style.display="block";el.append(cv);drawHero(index,0,0,96,180,cv.getContext("2d"));}
+function drawHero(index,x,y,w,h,target=ctx){
+ const c=target,sc=w/64,sy=h/120;c.save();c.translate(x,y);c.scale(sc,sy);
  c.fillStyle="#0008";c.beginPath();c.ellipse(32,116,22,4,0,0,Math.PI*2);c.fill();
  const leg=(lx,rx,color)=>{c.fillStyle=color;c.beginPath();c.moveTo(lx,72);c.lineTo(lx+13,72);c.lineTo(lx+12,106);c.lineTo(lx+7,111);c.lineTo(lx-1,108);c.closePath();c.fill();c.beginPath();c.moveTo(rx,72);c.lineTo(rx+13,72);c.lineTo(rx+14,108);c.lineTo(rx+7,111);c.lineTo(rx,106);c.closePath();c.fill();c.fillStyle="#171717";c.fillRect(lx-3,108,16,7);c.fillRect(rx,108,17,7)};
  if(index===0){leg(17,34,"#536044");c.fillStyle="#171a1d";c.beginPath();c.roundRect(12,28,40,49,10);c.fill();c.fillStyle="#30343a";c.fillRect(30,31,3,44);c.fillStyle="#d8cbb2";c.fillRect(17,48,8,2);c.fillRect(39,48,8,2)}
