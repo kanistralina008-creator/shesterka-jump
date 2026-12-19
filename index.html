@@ -70,7 +70,18 @@ const people=[
  {name:"В ЧЁРНОМ",kind:"black"}
 ];
 function setPortrait(el,index){el.style.backgroundImage='url("./assets/characters.webp?v=3")';el.style.backgroundPosition=(index*100/3)+"% center";}
-function drawHero(index,x,y,w,h){if(sheetReady&&characterSheet.naturalWidth){const fw=characterSheet.naturalWidth/4;const fh=characterSheet.naturalHeight;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(characterSheet,index*fw,0,fw,fh,x,y,w,h)}else{ctx.fillStyle="#e0b18c";ctx.beginPath();ctx.arc(x+w/2,y+12,9,0,Math.PI*2);ctx.fill();ctx.fillStyle=index===2?"#1764c5":"#17191d";ctx.fillRect(x+5,y+22,w-10,h-22)}}
+function drawHero(index,x,y,w,h){
+ const c=ctx,sc=w/64,sy=h/120;c.save();c.translate(x,y);c.scale(sc,sy);
+ c.fillStyle="#0008";c.beginPath();c.ellipse(32,116,22,4,0,0,Math.PI*2);c.fill();
+ const leg=(lx,rx,color)=>{c.fillStyle=color;c.beginPath();c.moveTo(lx,72);c.lineTo(lx+13,72);c.lineTo(lx+12,106);c.lineTo(lx+7,111);c.lineTo(lx-1,108);c.closePath();c.fill();c.beginPath();c.moveTo(rx,72);c.lineTo(rx+13,72);c.lineTo(rx+14,108);c.lineTo(rx+7,111);c.lineTo(rx,106);c.closePath();c.fill();c.fillStyle="#171717";c.fillRect(lx-3,108,16,7);c.fillRect(rx,108,17,7)};
+ if(index===0){leg(17,34,"#536044");c.fillStyle="#171a1d";c.beginPath();c.roundRect(12,28,40,49,10);c.fill();c.fillStyle="#30343a";c.fillRect(30,31,3,44);c.fillStyle="#d8cbb2";c.fillRect(17,48,8,2);c.fillRect(39,48,8,2)}
+ else if(index===2){leg(18,34,"#202a39");c.fillStyle="#1766ba";c.beginPath();c.moveTo(15,31);c.lineTo(49,31);c.lineTo(54,73);c.lineTo(10,73);c.closePath();c.fill();c.fillStyle="#fff";c.font="bold 22px system-ui";c.textAlign="center";c.fillText("11",32,59)}
+ else{leg(18,34,index===1?"#303036":"#20242a");c.fillStyle=index===1?"#17191b":"#15171a";c.beginPath();c.roundRect(12,29,40,48,9);c.fill();c.strokeStyle="#45484b";c.lineWidth=2;c.beginPath();c.moveTo(32,32);c.lineTo(32,74);c.stroke();if(index===3){c.fillStyle="#b47b50";c.fillRect(25,11,14,5)}}
+ c.fillStyle="#d9a77f";c.fillRect(25,18,14,15);c.beginPath();c.arc(32,15,12,0,Math.PI*2);c.fill();c.fillStyle=index===3?"#5b3524":"#30251e";c.beginPath();c.arc(32,12,12,Math.PI,Math.PI*2);c.fill();
+ if(index===0){c.fillStyle="#17191c";c.beginPath();c.roundRect(19,0,26,10,5);c.fill();c.fillStyle="#30343a";c.fillRect(20,7,24,3)}
+ if(index===1){c.fillStyle="#b68a4e";c.beginPath();c.ellipse(32,5,24,5,0,0,Math.PI*2);c.fill();c.fillRect(26,-2,12,8)}
+ c.fillStyle="#d9a77f";c.fillRect(5,42,8,25);c.fillRect(51,42,8,25);c.fillStyle="#d9a77f";c.beginPath();c.arc(9,69,4,0,Math.PI*2);c.arc(55,69,4,0,Math.PI*2);c.fill();c.restore();
+}
 let selected=0,best=0;try{best=Number(window.localStorage.getItem("sj-best")||0)}catch(_){best=0}
 $("bestTop").textContent="РЕКОРД: "+best;preview();
 function show(id){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));$("game").classList.remove("active");$(id).classList.add("active")}
@@ -124,7 +135,7 @@ function drawItem(b,sy){
 }
 for(let b of boosts){if(b.taken)continue;const sy=b.y-camera;drawItem(b,sy);if(player.x<b.x+24&&player.x+player.w>b.x&&player.y<b.y+24&&player.y+player.h>b.y){b.taken=true;player.vy=-14.2;if(b.type==="coin"){score+=25;$("score").textContent=score+" м"}}}
 boosts=boosts.filter(b=>!b.taken&&b.y-camera<H+100);
-const hero=characterSheet;if(hero.complete&&hero.naturalWidth)drawHero(selected,player.x-9,player.y-camera-36,52,86);else{drawHero(selected,player.x-10,player.y-camera-7,50,62)}
+const hero=characterSheet;if(hero.complete&&hero.naturalWidth)drawHero(selected,player.x-15,player.y-camera+player.h-120,64,120);else{drawHero(selected,player.x-15,player.y-camera+player.h-120,64,120)}
 if(player.y-camera>H+30){finish();return}raf=requestAnimationFrame(loop)}
 function finish(){alive=false;cancelAnimationFrame(raf);best=Math.max(best,score);try{window.localStorage.setItem("sj-best",best)}catch(_){}$("bestTop").textContent="РЕКОРД: "+best;$("gameBest").textContent="РЕКОРД "+best;$("result").textContent="Твоя высота: "+score+" м • Рекорд: "+best;$("over").classList.add("show")}
 function setKey(k,v){keys[k]=v}
